@@ -13,6 +13,29 @@ in games, and in Snolly Polygons.
 | `project.yml` | XcodeGen spec; `build.sh` generates `UltimateC.xcodeproj` from it |
 | `REPORT.md` | What works, what was tested on the real receiver, what wasn't |
 
+## Before you start: you have to build it yourself
+
+**There is no ready-made app to download.** macOS only loads a driver extension that is signed with
+Apple's DriverKit entitlements, and those come with an Apple Developer account. An app signed by someone
+else's account is tied to their team and their Macs, so macOS refuses to load its driver on yours.
+
+So you build it on your own Mac, with your own account:
+
+- a **paid Apple Developer Program membership** (a free Apple ID can't sign DriverKit drivers);
+- Xcode 27 with the DriverKit SDK, and XcodeGen (`brew install xcodegen`);
+- your own **bundle ID prefix**, because `app.snolly.UltimateC` is already registered to another team.
+
+In short:
+
+```bash
+BUNDLE_ID_PREFIX=com.<yourname>.UltimateC DEVELOPMENT_TEAM=<your team ID> ./build.sh --sign
+ditto "build/8BitDo Ultimate C.app" "/Applications/8BitDo Ultimate C.app"
+open "/Applications/8BitDo Ultimate C.app"
+```
+
+Then click **Install** and switch the driver on in System Settings. The app tells you where. The details
+are in *Signing › Route A* below.
+
 ## How it works
 
 The receiver is a vendor-class USB device (`bDeviceClass 0xFF`) with one interface, class `ff/5d/01`: the
@@ -137,11 +160,12 @@ at launch (exit 137).
 
 1. In Xcode › Settings › Accounts, sign in with the Apple ID of your developer team. Note the **team ID**
    (10 characters; Xcode shows it, and the developer portal shows it under Membership).
-2. Build signed:
+2. Build signed, with your own bundle ID prefix (any reverse-DNS name you own or make up; it must not
+   already be registered to another team):
    ```bash
-   DEVELOPMENT_TEAM=<team ID> ./build.sh --sign
+   BUNDLE_ID_PREFIX=com.<yourname>.UltimateC DEVELOPMENT_TEAM=<team ID> ./build.sh --sign
    ```
-   `-allowProvisioningUpdates` lets Xcode register `app.snolly.UltimateC` and `app.snolly.UltimateC.Driver`
+   `-allowProvisioningUpdates` lets Xcode register `<prefix>` and `<prefix>.Driver`
    in your developer account, add the DriverKit capabilities, and create development profiles for this Mac.
    This changes your developer account.
    DriverKit development entitlements are normally available to every team. If Xcode reports that a
@@ -155,7 +179,7 @@ at launch (exit 137).
    ```bash
    open "/Applications/8BitDo Ultimate C.app"
    ```
-   Click **Install driver**. Or, from a terminal: `"/Applications/8BitDo Ultimate C.app/Contents/MacOS/8BitDo Ultimate C" activate`.
+   Click **Install** (or choose *Install Driver* in the app's menu). Or, from a terminal: `"/Applications/8BitDo Ultimate C.app/Contents/MacOS/8BitDo Ultimate C" activate`.
 5. Approve it in System Settings › General › Login Items & Extensions › **Driver Extensions**: turn on
    *8BitDo Ultimate C*. You may need to enter your password.
 6. Switch the controller on, or unplug and replug the receiver. Then check it (see *Testing*).
