@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Development signing. Apple's DriverKit development profiles grant the USB transport
+	     entitlement only as idVendor "*", and the signature must match the profile exactly, so a
+	     specific vendor ID (UltimateCDriver.entitlements) fails to load with a development profile.
+	     The driver still only attaches to 2dc8:3106: that is set by its IOKitPersonalities. -->
+	<key>com.apple.developer.driverkit</key>
+	<true/>
+	<key>com.apple.developer.driverkit.transport.usb</key>
+	<array>
+		<dict>
+			<key>idVendor</key>
+			<string>*</string>
+		</dict>
+	</array>
+	<key>com.apple.developer.driverkit.family.hid.device</key>
+	<true/>
+</dict>
+</plist>

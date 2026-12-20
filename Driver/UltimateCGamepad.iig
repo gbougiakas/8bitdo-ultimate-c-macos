@@ -1,0 +1,60 @@
+// UltimateCGamepad: claims interface 0 of the 8BitDo Ultimate C 2.4G receiver (2dc8:3106,
+// class ff/5d/01, the Xbox 360 wired "XInput" protocol), reads its interrupt-in reports and
+// publishes them as a HID gamepad.
+//
+// The HID device presents itself the same way Apple's own XboxGamepad.dext presents a wired
+// Xbox 360 controller (045e:028e, same report descriptor, raw 20-byte XInput reports), so the
+// GameController framework's "Xbox 360 Controller" personality picks it up. See README.md.
+
+#ifndef UltimateCGamepad_h
+#define UltimateCGamepad_h
+
+#include <DriverKit/IOService.iig>
+#include <DriverKit/OSAction.iig>
+#include <DriverKit/IOTimerDispatchSource.iig>
+#include <HIDDriverKit/IOUserHIDDevice.iig>
+#include <USBDriverKit/IOUSBHostPipe.iig>
+
+class UltimateCGamepad : public IOUserHIDDevice
+{
+public:
+    virtual bool init() override;
+    virtual void free() override;
+
+    virtual kern_return_t Start(IOService *provider) override;
+    virtual kern_return_t Stop(IOService *provider) override;
+
+    virtual bool handleStart(IOService *provider) override LOCALONLY;
+    virtual OSDictionary *newDeviceDescription() override LOCALONLY;
+    virtual OSData *newReportDescriptor() override LOCALONLY;
+
+    virtual kern_return_t setReport(IOMemoryDescriptor *report,
+                                    IOHIDReportType reportType,
+                                    IOOptionBits options,
+                                    uint32_t completionTimeout,
+                                    OSAction *action) override LOCALONLY;
+
+    virtual kern_return_t getReport(IOMemoryDescriptor *report,
+                                    IOHIDReportType reportType,
+                                    IOOptionBits options,
+                                    uint32_t completionTimeout,
+                                    OSAction *action) override LOCALONLY;
+
+    // Completion of an interrupt-in read.
+    virtual void ReadComplete(OSAction *action TARGET,
+                              IOReturn status,
+                              uint32_t actualByteCount,
+                              uint64_t completionTimestamp) TYPE(IOUSBHostPipe::CompleteAsyncIO);
+
+    // Completion of an interrupt-out write (rumble / LED).
+    virtual void WriteComplete(OSAction *action TARGET,
+                               IOReturn status,
+                               uint32_t actualByteCount,
+                               uint64_t completionTimestamp) TYPE(IOUSBHostPipe::CompleteAsyncIO);
+
+    // Ends the short "connected" rumble pulse.
+    virtual void RumbleTimer(OSAction *action TARGET,
+                             uint64_t time) TYPE(IOTimerDispatchSource::TimerOccurred);
+};
+
+#endif /* UltimateCGamepad_h */

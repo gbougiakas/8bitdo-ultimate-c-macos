@@ -1,0 +1,19 @@
+// UltimateCUSBDevice: matches the receiver's IOUSBHostDevice (2dc8:3106) and selects its
+// configuration. The receiver is a vendor-class device (bDeviceClass 0xFF), so macOS never
+// configures it by itself and its interface does not exist until someone does. Selecting the
+// configuration with matchInterfaces=true publishes interface 0, which UltimateCGamepad matches.
+// Apple's own XboxGamepad.dext does the same for real Xbox pads (its XboxUSBDevice class).
+
+#ifndef UltimateCUSBDevice_h
+#define UltimateCUSBDevice_h
+
+#include <DriverKit/IOService.iig>
+
+class UltimateCUSBDevice : public IOService
+{
+public:
+    virtual kern_return_t Start(IOService *provider) override;
+    virtual kern_return_t Stop(IOService *provider) override;
+};
+
+#endif /* UltimateCUSBDevice_h */
