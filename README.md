@@ -1,8 +1,8 @@
 # 8BitDo Ultimate C: macOS driver for the 8BitDo Ultimate C 2.4G controller
 
 A DriverKit system extension that makes the 8BitDo Ultimate C 2.4G Wireless Controller (USB receiver
-`2dc8:3106`) a normal game controller on macOS: in Apple's GameController framework (`GCController`),
-in games, and in Snolly Polygons.
+`2dc8:3106`) a normal game controller on macOS: in Apple's GameController framework (`GCController`)
+and in games.
 
 | Path | What |
 |---|---|

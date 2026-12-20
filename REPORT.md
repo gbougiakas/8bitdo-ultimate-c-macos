@@ -15,7 +15,6 @@ Mac: Apple Silicon, macOS 27.3, Xcode 27.3 with the DriverKit 27.3 SDK.
 | Rumble on connect (0.3 s) | **works**, on each power-on |
 | Controller off/on, receiver replug | **works**: all inputs released, driver restarts, GC reconnects |
 | System sleep with the controller on | not tested |
-| Snolly Polygons | **works** |
 
 No SIP, security or system settings were changed, and no git operations were done. The signed
 builds, the installs and the activations were done by hand.
